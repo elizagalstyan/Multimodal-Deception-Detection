@@ -1,0 +1,97 @@
+# =============================================================================
+# Phase 1 configuration TEMPLATE for any other corpus (e.g. Bag-of-Lies, DOLOS, the SRQ2 set,
+# or an audio-only pilot such as the Indonesian Zenodo set: set has_video: false).
+# Build configs/<name>_metadata.csv with columns clip_id, video_path, speaker_id, label.
+# Paths are relative to THIS file unless absolute.
+# Values marked (provisional) or (unresolved) follow Assignment 8, Table 9.
+# =============================================================================
+output_root: ../outputs            # results go to outputs/MU3D/S1_manifest, S2_metadata, ...
+
+dataset:
+  name: MyCorpus
+  role: replication                # confirmatory | replication | pilot
+  allow_classification: true       # false for pilot corpora
+  has_video: true                  # false for audio-only corpora (S4 skipped, R2/R3 not applicable)
+  root: ../data/MyCorpus
+  extensions: [.mp4, .avi, .wav]
+  download_date: null
+  source: null
+  adapter: metadata_csv
+  adapter_options:
+    csv: metadata_template.csv     # clip_id, video_path (relative to root), speaker_id, label
+    label_map: {lie: lie, truth: truth, "1": lie, "0": truth}
+  expected: {}
+
+tool_versions:                     # record at installation (A8, Table 9: fixed in Month 3)
+  openface: "2.2.0 (fill in)"
+  opensmile_python: "(fill in; S10 also records it automatically)"
+
+video:
+  target_fps: 30
+  resample_if_needed: true         # files flagged in S2 are resampled to 30 fps before OpenFace
+  fps_tolerance: 0.001             # flag (and resample) any clip not at exactly target_fps, e.g. 29.97 fps
+
+audio:
+  sample_rate: 16000               # (unresolved in A8) fix here once, before S3; do not change later
+  mask_unvoiced: [F0semitoneFrom27.5Hz_sma3nz]   # protocol: mask F0 in unvoiced frames
+
+openface:
+  mode: docker                     # local | docker | precomputed
+  binary: C:/OpenFace_2.2.0_win_x64/FeatureExtraction.exe   # used when mode: local
+  docker_image: algebr/openface:latest                       # used when mode: docker
+  docker_binary: /home/openface-build/build/bin/FeatureExtraction
+  docker_platform: linux/amd64     # the image is Intel-only; on Apple Silicon Docker emulates it (slower)
+  precomputed_dir: null            # used when mode: precomputed
+  flags: [-aus, -2Dfp, -pose]      # AU intensities + presence; -2Dfp/-pose add the 68 landmarks and head
+                                   # pose used ONLY by the dashboard's frame viewer (AU values are unchanged)
+  timeout_s: 3600
+
+screening:
+  confidence_threshold: null       # c  (unresolved) - set after `s6 --mode describe`, label-blind
+  max_interp_gap: null             # g  (unresolved) - set after `s6 --mode describe`, label-blind
+  candidate_confidence: [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+  candidate_gaps: [0, 2, 3, 5, 10, 15]
+  max_failed_fraction: 0.10        # exclude a clip if >10% of frames remain failed
+  trim_frames: 15                  # trimmed at each end (= lag window, so shifts keep length)
+  min_frames_after_trim: 30        # 1 s
+  max_av_offset_frames: 2          # SyncNet-style recording-offset rule, in 30 fps frames
+  sync_check:
+    method: none                   # none | syncnet  (none => rule logged as NOT APPLIED)
+    results_csv: ../outputs/MyCorpus/syncnet_offsets.csv   # written by tools/run_syncnet.py
+    syncnet_fps: 25                # syncnet_python resamples video to 25 fps; offsets are converted
+  visual_check_n: 20
+  visual_check_seed: 1
+
+evaluation:
+  split_seeds: [1, 2, 3, 4, 5]     # five halvings -> ten runs
+  threshold: 0.5
+  alpha: 0.05
+
+model:                             # fixed architecture, identical for every condition
+  kernel_size: 5
+  dilations: [1, 2, 4]             # receptive field 1 + 4*(1+2+4) = 29 frames ~ 0.97 s
+  train_crop_frames: 300           # 10 s random crops during training; full clip at test time
+
+training:
+  device: auto                     # auto | cpu | cuda
+  init_seed: 1000                  # run r uses seed 1000 + r for every condition
+  normalisation: train_global      # z-score with training-half statistics; NaN -> 0
+  torch_threads: null
+
+tuning:
+  n_configs: 20                    # (provisional) same 20 candidates for every condition and run
+  inner_folds: 3
+  seed: 2026                       # draws the candidate configurations
+  inner_seed: 100                  # inner folds of run r use seed 100 + r
+  space:
+    channels:     {type: choice, values: [16, 32, 64]}
+    dropout:      {type: choice, values: [0.0, 0.1, 0.2, 0.3, 0.5]}
+    lr:           {type: loguniform, low: 0.0001, high: 0.003}
+    weight_decay: {type: loguniform, low: 0.00001, high: 0.01}
+    batch_size:   {type: choice, values: [8, 16, 32]}
+    epochs:       {type: choice, values: [20, 40, 60]}
+
+phase2:                            # not used in Phase 1; frozen in the Gate A record (S10)
+  lag_window_frames: 15
+  bootstrap_resamples: 2000
+  srq1_criterion: "IQR(tau_hat) <= 2 frames across the ten halves; bootstrap interval of the median excludes 0; peak correlation above the 95th percentile of the mismatched-pair null"

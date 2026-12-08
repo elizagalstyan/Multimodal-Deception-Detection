@@ -1,0 +1,9 @@
+# conda env create -f environment.yml   then   conda activate phase1
+name: phase1
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - ffmpeg            # provides ffmpeg + ffprobe (S2, S3)
+  - pip
+  - pip:
+      - -r requirements-dashboard.txt   # pipeline + dashboard (includes requirements.txt)

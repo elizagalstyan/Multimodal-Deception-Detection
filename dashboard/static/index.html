@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1 Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a78d6'/%3E%3Cpath d='M8 20l5-6 4 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/vendor/codemirror.css">
+<link rel="stylesheet" href="/static/app.css">
+<script>try{const t=localStorage.getItem('p1-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">P1</div>
+      <div><div class="brand-title">Phase 1 Dashboard</div><div class="brand-sub">AU + acoustic deception pipelines</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <select id="cfgSel" title="Corpus configuration"></select>
+      <span id="rolePill"></span>
+      <div class="spacer"></div>
+      <a id="jobPill" class="pill" href="#/pipeline" style="display:none"></a>
+      <button class="btn ghost sm" id="themeBtn" title="Switch between light and dark">◐ Theme</button>
+    </header>
+    <section class="content" id="view"></section>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/vendor/codemirror.js"></script>
+<script src="/static/vendor/python.js"></script>
+<script src="/static/vendor/yaml.js"></script>
+<script src="/static/vendor/markdown.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/views_analysis.js"></script>
+<script src="/static/views_explore.js"></script>
+<script src="/static/views_thesis.js"></script>
+</body>
+</html>

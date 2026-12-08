@@ -1,0 +1,9 @@
+# Dashboard extras (on top of requirements.txt):  pip install -r requirements-dashboard.txt
+-r requirements.txt
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+opencv-python-headless>=4.8   # reads single frames for the AU frame viewer
+faster-whisper>=1.0           # local transcripts (downloads the Whisper model once)
+python-docx>=1.1              # Word tables in the thesis export
+pytest>=7.0                   # runs the tests in tests/
